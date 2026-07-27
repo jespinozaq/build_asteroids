@@ -2,6 +2,8 @@ import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -11,8 +13,27 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
+    # creating two empty groups for game loop
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+
+    # creating sprite group for asteroids and its container
+    asteroids = pygame.sprite.Group()
+    Asteroid.containers = (asteroids, updatable, drawable)
+
+    # creating asteroidfield and setting its static containers field to only the updatable group (not drawable)
+    asteroidfield = pygame.sprite.Group()
+    AsteroidField.containers = (asteroidfield,updatable)
+
+    # adding Player class to both groups 
+    Player.containers = (updatable, drawable)
+
+
     # instantiating player object
     player = Player(x = SCREEN_WIDTH / 2, y = SCREEN_HEIGHT / 2)
+
+    # instantiating AsteroidField object
+    asteroid_field = AsteroidField()
 
     # creating a clock to use "delta time". Will be creating and keeping it as a float since dt is stored in .x sec
     clock = pygame.time.Clock()
@@ -27,11 +48,16 @@ def main():
 	# using the screen's fill method to fill the screen with solid black. display.flip() refreshes screen.
         screen.fill("black")
 
-        # drawing the player
-        player.draw(screen)
+        # drawing the player --> used to be player.draw(screen) changing this to be called with groups
+        for dw in drawable:
+            dw.draw(screen)
+        
+
+        dt = clock.tick(60)/1000
+        updatable.update(dt)
 
         pygame.display.flip()
-        dt = clock.tick(60)/1000
+        #dt = clock.tick(60)/1000
         
 
 
