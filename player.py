@@ -1,5 +1,5 @@
 import pygame
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED, SHOT_RADIUS
+from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED, SHOT_RADIUS, PLAYER_SHOOT_COOLDOWN_SECONDS
 from circleshape import CircleShape
 from shot import Shot
 
@@ -7,6 +7,7 @@ class Player(CircleShape):
     def __init__(self, x, y) -> None:
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
+        self.shot_cooldown = 0
 
     # in the Player class
     def triangle(self) -> list[pygame.Vector2]:
@@ -58,7 +59,11 @@ class Player(CircleShape):
     # shoot method that creates new shot, sets it's velocity, rotates the vector to the direction player is facing
     # and scales it up (multiplies by PLAYER_SHOOT_SPEED)
     def shoot(self):
-        shot = Shot(self.position, SHOT_RADIUS)
-        shot.velocity = pygame.Vector2(0,1)
-        shot.velocity = pygame.math.Vector2.rotate(shot.velocity, self.rotation)
-        shot.velocity *= PLAYER_SHOOT_SPEED
+        if self.shot_cooldown <= 0:
+            self.shot_cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
+
+            shot = Shot(self.position, SHOT_RADIUS)
+            shot.velocity = pygame.Vector2(0,1)
+            shot.velocity = pygame.math.Vector2.rotate(shot.velocity, self.rotation)
+            shot.velocity *= PLAYER_SHOOT_SPEED
+

@@ -15,4 +15,3 @@ class Shot(CircleShape):
     # overriding the update() method
     def update(self, dt):
         self.position += self.velocity * dt
-
