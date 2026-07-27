@@ -1,9 +1,12 @@
 import pygame
+import sys
+
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
+from shot import Shot
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -24,6 +27,10 @@ def main():
     # creating asteroidfield and setting its static containers field to only the updatable group (not drawable)
     asteroidfield = pygame.sprite.Group()
     AsteroidField.containers = (asteroidfield,updatable)
+
+    # creating shots group (initializing)
+    shots = pygame.sprite.Group()
+    Shot.containers = (shots, drawable, updatable)
 
     # adding Player class to both groups 
     Player.containers = (updatable, drawable)
@@ -55,6 +62,12 @@ def main():
 
         dt = clock.tick(60)/1000
         updatable.update(dt)
+
+        for asteroid in asteroids:
+            if asteroid.collides_with(player):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
 
         pygame.display.flip()
         #dt = clock.tick(60)/1000

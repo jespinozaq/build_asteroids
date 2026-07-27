@@ -1,7 +1,7 @@
 import pygame
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED
+from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED, SHOT_RADIUS
 from circleshape import CircleShape
-
+from shot import Shot
 
 class Player(CircleShape):
     def __init__(self, x, y) -> None:
@@ -43,6 +43,9 @@ class Player(CircleShape):
         if keys[pygame.K_s]:
             self.move(-dt) 
 
+        if keys[pygame.K_SPACE]:
+            self.shoot()
+
 
     # returns vector dunno how to show that with -> atm
     def move(self, dt):
@@ -50,3 +53,12 @@ class Player(CircleShape):
         rotated_vector = unit_vector.rotate(self.rotation)
         rotated_with_speed_vector = rotated_vector * PLAYER_SPEED * dt
         self.position += rotated_with_speed_vector
+
+    
+    # shoot method that creates new shot, sets it's velocity, rotates the vector to the direction player is facing
+    # and scales it up (multiplies by PLAYER_SHOOT_SPEED)
+    def shoot(self):
+        shot = Shot(self.position, SHOT_RADIUS)
+        shot.velocity = pygame.Vector2(0,1)
+        shot.velocity = pygame.math.Vector2.rotate(shot.velocity, self.rotation)
+        shot.velocity *= PLAYER_SHOOT_SPEED
